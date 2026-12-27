@@ -68,17 +68,33 @@ h1 { font-size: clamp(92px, 17vw, 236px); color: var(--cherry); }
 @keyframes grow { from { transform: scale(0); } }
 .demo { background: var(--clover); padding: 6px 20px 18px; text-align: center; font: 600 15px/1.5 var(--hand); }
 
+/* ستيكرات البرامج */
+.apps { background: var(--seafoam); }
+.apps ul { display: flex; flex-wrap: wrap; gap: 26px 22px; margin-top: 34px; }
+.apps li { display: grid; justify-items: center; align-content: center; gap: 10px; min-width: 132px; min-height: 132px; padding: 16px; background: var(--paper); border-radius: 26px; box-shadow: 0 0 0 1px #17382b1f, 0 5px 10px #17382b33; font: 600 16px/1.3 var(--hand); text-align: center; transition: rotate .2s, translate .2s; }
+.apps li:nth-child(3n + 1) { rotate: -4deg; } .apps li:nth-child(3n + 2) { rotate: 3deg; translate: 0 10px; } .apps li:nth-child(3n) { rotate: -1.5deg; }
+.apps li:hover { rotate: 0deg; translate: 0 -4px; }
+.apps img { width: 76px; height: 76px; object-fit: contain; }
+.apps .word { border: 9px solid var(--paper); padding: 16px 24px; font: 800 38px/.95 var(--big); background: var(--butter); }
+.apps .word:nth-child(4n + 2) { background: var(--ballet); } .apps .word:nth-child(4n + 3) { background: var(--attic); } .apps .word:nth-child(4n) { background: #b6bc85; }
+
 /* ملفات المشاريع */
 .work { background: var(--latte); }
 .work .lead { margin-bottom: 24px; }
 .folders { margin-top: 44px; }
 .c-ballet { --f: var(--ballet); } .c-butter { --f: var(--butter); } .c-attic { --f: var(--attic); } .c-matcha { --f: #b6bc85; } .c-apricot { --f: var(--apricot); } .c-wisteria { --f: #cfc9f0; } .c-clover { --f: #83c2a2; } .c-cherry { --f: #ee8f89; }
-.folder { position: relative; margin-bottom: -14px; }
+.folder { position: relative; margin-bottom: -96px; scroll-margin-top: 70px; transition: translate .18s; }
+.folder.on, .folder:last-child { margin-bottom: 0; }
+.folder.on:not(:last-child) { margin-bottom: -26px; }
+.folder:not(.on):hover { translate: 0 -10px; }
+.folder:not(.on) .inside { height: 108px; cursor: pointer; }
 .folder h3 { margin-inline-start: calc(var(--i) * 21%); width: fit-content; max-width: 37%; }
 .folder h3 button { display: block; min-height: 58px; padding: 10px 34px 6px; border: 0; background: var(--f); border-radius: 16px 16px 0 0; font: 800 clamp(24px, 3vw, 36px)/1 var(--big); text-align: start; }
 .folder h3 button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .folder h3 button:focus-visible { outline-offset: -5px; }
-.inside { background: var(--f); border-radius: 14px; padding: 24px clamp(20px, 4vw, 44px) 42px; box-shadow: 0 -5px 12px -6px #17382b40; }
+.inside { background: var(--f); border-radius: 14px; padding: 20px clamp(12px, 2.4vw, 28px) 48px; box-shadow: 0 -5px 12px -6px #17382b40; }
+.page { background: var(--paper); padding: clamp(18px, 3vw, 34px); box-shadow: 0 3px 8px #17382b33; animation: unfold .28s ease-out; transform-origin: 50% 100%; }
+@keyframes unfold { from { transform: translateY(26px); opacity: 0; } }
 .folder:nth-child(4n + 1) .inside { border-start-start-radius: 0; }
 .sum { font: 600 clamp(18px, 2vw, 22px)/1.5 var(--hand); display: flex; align-items: center; gap: 20px; }
 .sum p { flex: 1; }
@@ -86,7 +102,7 @@ h1 { font-size: clamp(92px, 17vw, 236px); color: var(--cherry); }
 .open.plain { grid-template-columns: minmax(0, 1fr); }
 .body { white-space: pre-line; max-width: 62ch; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 22px; }
-.tools li { background: #ffffffa6; padding: 4px 12px; font: 600 15px/1.5 var(--hand); }
+.tools li { background: var(--f); padding: 4px 12px; font: 600 15px/1.5 var(--hand); }
 .open .acts { margin-top: 20px; }
 .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .shots a:first-child { grid-column: 1 / -1; }
@@ -195,6 +211,7 @@ footer { background: var(--ink); color: #fff; padding: 22px clamp(20px, 5vw, 60p
   .folder h3 { margin-inline-start: calc(var(--i) * 9%); max-width: 72%; }
   .folder h3 button { padding-inline: 22px; }
   .wall { gap: 54px 16px; }
+  .apps ul { gap: 20px 14px; } .apps li { min-width: 104px; min-height: 104px; } .apps .word { font-size: 30px; padding: 12px 16px; }
   .board { grid-template-columns: minmax(0, 1fr); }
   .inks { grid-template-columns: repeat(8, minmax(0, 1fr)); } .inks button { width: 100%; }
   .postcard form { padding: 0; }

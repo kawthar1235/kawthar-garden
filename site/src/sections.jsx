@@ -1,6 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { call, downloadUrl, small } from './api.js';
 
+export function Apps({ t, apps }) {
+  return (
+    <section className="apps" id="apps">
+      <div className="wrap">
+        <h2>{t.appsTitle}</h2>
+        <ul>
+          {apps.map((a) => (
+            <li key={a.name} className={a.icon ? '' : 'word'}>
+              {a.icon && <img src={small(a.icon.url, 240)} alt="" loading="lazy" />}
+              <span dir="auto">{a.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function Like({ t, name, item, liked, onLike }) {
   const on = Boolean(liked[item._id]);
   return (
@@ -12,7 +30,12 @@ function Like({ t, name, item, liked, onLike }) {
 }
 
 export function Work({ t, say, projects, failed, retry, liked, onLike }) {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
+  const pile = useRef(null);
+  useEffect(() => {
+    const el = open >= 0 && pile.current?.children[open];
+    if (el && el.getBoundingClientRect().top < 64) el.scrollIntoView({ block: 'start' });
+  }, [open]);
   return (
     <section className="work" id="work">
       <div className="wrap">
@@ -20,17 +43,18 @@ export function Work({ t, say, projects, failed, retry, liked, onLike }) {
         {!projects && (failed
           ? <p className="lead">{t.failed} <button className="btn" onClick={retry}>{t.retry}</button></p>
           : <p className="lead" role="status">{t.waking}</p>)}
+        {projects?.length > 0 && <p className="lead">{t.openHint}</p>}
         {projects?.length === 0 && <p className="lead">{t.noWork}</p>}
-        <div className="folders">
+        <div className="folders" ref={pile}>
           {projects?.map((p, i) => {
             const on = open === i;
             const shots = [p.cover, ...(p.images || [])].filter(Boolean);
             return (
               <article key={p._id} className={'folder c-' + p.color + (on ? ' on' : '')} style={{ '--i': i % 4 }}>
                 <h3><button aria-expanded={on} aria-controls={'f-' + p._id} onClick={() => setOpen(on ? -1 : i)}>{say(p.title)}</button></h3>
-                <div className="inside" id={'f-' + p._id}>
+                <div className="inside" id={'f-' + p._id} onClick={on ? undefined : () => setOpen(i)}>
+                  {on && <div className="page">
                   <div className="sum"><p>{say(p.summary)}</p>{p.year && <span className="year">{p.year}</span>}<Like t={t} name={say(p.title)} item={p} liked={liked} onLike={onLike} /></div>
-                  {on && (
                     <div className={'open' + (shots.length ? '' : ' plain')}>
                       <div>
                         <p className="body">{say(p.body)}</p>
@@ -48,7 +72,7 @@ export function Work({ t, say, projects, failed, retry, liked, onLike }) {
                         </div>
                       )}
                     </div>
-                  )}
+                  </div>}
                 </div>
               </article>
             );

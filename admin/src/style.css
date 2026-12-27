@@ -74,6 +74,8 @@ dt { font-weight: 500; } dd { font: 800 50px/1 var(--big); }
 .both { grid-template-columns: repeat(2, minmax(0, 1fr)); } .both legend { grid-column: 1 / -1; }
 .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 8px; align-items: center; }
+.app { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; } .app img, .app .swatch { width: 56px; height: 56px; object-fit: contain; }
+.app .drop { min-height: 48px; padding: 8px; border-width: 2px; }
 .link + .mini, fieldset > .mini { justify-self: start; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; } .check input { width: 22px; min-height: 22px; accent-color: var(--cherry); }
 .drop { position: relative; min-height: 96px; place-items: center; text-align: center; padding: 16px; border: 3px dashed var(--ink); background: var(--seafoam); cursor: pointer; font: 600 16px/1.5 var(--hand); }
@@ -96,6 +98,7 @@ progress { accent-color: var(--cherry); width: 160px; }
   .side { padding: 0; justify-content: space-between; }
   .figures, .both, .row { grid-template-columns: minmax(0, 1fr); }
   .rows li { grid-template-columns: 64px minmax(0, 1fr); } .rows img, .swatch, .ext { width: 64px; height: 64px; } .rows .tools { grid-column: 1 / -1; }
+  .app { grid-template-columns: 56px minmax(0, 1fr) auto; } .app .drop { grid-column: 1 / -1; order: 4; }
   .link { grid-template-columns: minmax(0, 1fr) auto; } .link input[type='url'] { grid-column: 1 / -1; order: 3; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

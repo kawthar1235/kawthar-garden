@@ -10,6 +10,7 @@ export const SETTINGS = {
     ar: 'أنا كوثر الخواجة، طالبة هندسة برمجيات في جامعة الملك فهد للبترول والمعادن. أشتغل على الواجهات بـ React، والباك إند بـ Node و Java، والتصاميم اللي بينهم.',
   },
   skills: ['React', 'JavaScript', 'HTML & CSS', 'Node.js', 'Express', 'Java', 'SQL', 'Figma'],
+  apps: ['Figma', 'Illustrator', 'Procreate', 'Affinity Designer'].map((name) => ({ name, icon: null })),
   photo: null,
   email: '',
   links: [{ label: 'GitHub', url: 'https://github.com/kawthar1235' }],

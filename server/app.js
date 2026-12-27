@@ -53,6 +53,7 @@ const clean = {
     line: both(b.line, 200),
     about: both(b.about, 1500),
     skills: list(b.skills, 30, (t) => str(t, 40)),
+    apps: list(b.apps, 24, (a) => (str(a?.name, 40) ? { name: str(a.name, 40), icon: asset(a.icon) } : null)),
     photo: asset(b.photo),
     email: isEmail(str(b.email)) ? str(b.email) : '',
     links: list(b.links, 10, (l) => (url(l?.url) ? { label: str(l.label, 40) || url(l.url), url: url(l.url) } : null)),
@@ -117,6 +118,8 @@ export async function makeApp(db, env) {
     );
   }
 
+  /* الإعدادات المحفوظة قبل إضافة قسم البرامج ما فيها apps */
+  const readSettings = async () => ({ apps: SETTINGS.apps, ...(await col('settings').findOne({ _id: 'main' })) });
   const sorted = (name) => col(name).find({}).sort({ order: 1, at: -1 }).toArray();
   const flowers = (n) => col('flowers').find({}).sort({ at: -1 }).limit(n).toArray();
   const origins = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
@@ -147,7 +150,7 @@ export async function makeApp(db, env) {
   /* ---------- للزوار ---------- */
   app.get('/api/public', async (req, res) => {
     const [settings, projects, pictures, downloads, garden] = await Promise.all([
-      col('settings').findOne({ _id: 'main' }), sorted('projects'), sorted('pictures'), sorted('downloads'), flowers(150),
+      readSettings(), sorted('projects'), sorted('pictures'), sorted('downloads'), flowers(150),
     ]);
     res.json({
       settings,
@@ -238,7 +241,7 @@ export async function makeApp(db, env) {
     await fetch(`https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/${a.type}/destroy`, { method: 'POST', body })
       .catch((e) => console.error('Cloudinary delete failed:', e.message));
   }
-  const assetsOf = (d) => [d?.cover, ...(d?.images || []), d?.image, d?.file, d?.photo].filter(Boolean);
+  const assetsOf = (d) => [d?.cover, ...(d?.images || []), d?.image, d?.file, d?.photo, ...(d?.apps || []).map((a) => a.icon)].filter(Boolean);
   const dropUnused = (before, after) => {
     const keep = new Set(assetsOf(after).map((a) => a.publicId));
     return Promise.all(assetsOf(before).filter((a) => !keep.has(a.publicId)).map(destroy));
@@ -246,7 +249,7 @@ export async function makeApp(db, env) {
 
   admin.get('/all', async (req, res) => {
     const [settings, projects, pictures, downloads, garden, messages, days, visitors, flowerCount] = await Promise.all([
-      col('settings').findOne({ _id: 'main' }), sorted('projects'), sorted('pictures'), sorted('downloads'), flowers(300),
+      readSettings(), sorted('projects'), sorted('pictures'), sorted('downloads'), flowers(300),
       col('messages').find({}).sort({ at: -1 }).limit(300).toArray(),
       col('days').find({}).sort({ _id: -1 }).limit(400).toArray(),
       col('visitors').countDocuments({}), col('flowers').countDocuments({}),

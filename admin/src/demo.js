@@ -36,8 +36,17 @@ function start() {
 }
 
 let mem;
-const load = () => {
+const read = () => {
   try { return JSON.parse(localStorage.getItem(KEY)) || mem || start(); } catch { return mem || start(); }
+};
+/* بيانات محفوظة من نسخة أقدم: نضيف لها البرامج مرة وحدة */
+const load = () => {
+  const db = read();
+  if (!db.v) {
+    if (!db.settings.apps?.length) db.settings.apps = SETTINGS.apps;
+    db.v = 2;
+  }
+  return db;
 };
 const save = (db) => {
   mem = db;

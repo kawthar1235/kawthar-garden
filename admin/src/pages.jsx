@@ -234,15 +234,16 @@ export function Messages({ data, act }) {
 }
 
 export function Profile({ data, act, toast }) {
-  const [s, setS] = useState({ ...data.settings, skills: (data.settings.skills || []).join('، '), links: data.settings.links || [] });
+  const [s, setS] = useState({ ...data.settings, skills: (data.settings.skills || []).join('، '), links: data.settings.links || [], apps: data.settings.apps || [] });
   const [busy, setBusy] = useState(false);
   const set = (k) => (v) => setS((o) => ({ ...o, [k]: v }));
   const link = (i, k, v) => set('links')(s.links.map((l, j) => (j === i ? { ...l, [k]: v } : l)));
+  const app = (i, part) => setS((o) => ({ ...o, apps: o.apps.map((a, j) => (j === i ? { ...a, ...part } : a)) }));
   async function save(e) {
     e.preventDefault();
     setBusy(true);
     const { _id, ...rest } = s;
-    await act(() => call('PUT', '/admin/settings', { ...rest, skills: s.skills.split(/[,،]/).map((x) => x.trim()).filter(Boolean), links: s.links.filter((l) => l.url) }), 'انحفظت بياناتك');
+    await act(() => call('PUT', '/admin/settings', { ...rest, skills: s.skills.split(/[,،]/).map((x) => x.trim()).filter(Boolean), links: s.links.filter((l) => l.url), apps: s.apps.filter((a) => a.name.trim()) }), 'انحفظت بياناتك');
     setBusy(false);
   }
   return (
@@ -252,6 +253,19 @@ export function Profile({ data, act, toast }) {
       <Both id="s-line" label="الجملة اللي تحته" value={s.line} onChange={set('line')} />
       <Both id="s-about" label="نبذة عني" long={5} value={s.about} onChange={set('about')} />
       <label>المهارات (بينها فاصلة)<input id="s-skills" value={s.skills} onChange={(e) => set('skills')(e.target.value)} /></label>
+      <fieldset>
+        <legend>البرامج اللي أستخدمها</legend>
+        <p>ارفعي أيقونة كل برنامج (PNG أو SVG بخلفية شفافة أحلى). اللي بدون أيقونة يظهر اسمه على ستيكر ملون.</p>
+        {s.apps.map((a, i) => (
+          <div className="app" key={i}>
+            {a.icon ? <img src={small(a.icon.url, 160)} alt="" /> : <i className="swatch" />}
+            <input id={'a-name-' + i} aria-label="اسم البرنامج" placeholder="Photoshop" value={a.name} onChange={(e) => app(i, { name: e.target.value })} />
+            <Drop label={a.icon ? 'بدّلي الأيقونة' : 'ارفعي الأيقونة'} accept="image/*" toast={toast} onBusy={setBusy} onDone={(icon) => app(i, { icon })} />
+            <button type="button" className="mini" onClick={() => set('apps')(s.apps.filter((_, j) => j !== i))}>إزالة</button>
+          </div>
+        ))}
+        {s.apps.length < 24 && <button type="button" className="mini" onClick={() => set('apps')([...s.apps, { name: '', icon: null }])}>أضيفي برنامج</button>}
+      </fieldset>
       <fieldset>
         <legend>صورتي (اختياري)</legend>
         {s.photo && <div className="thumbs"><figure><img src={small(s.photo.url, 400)} alt="" /><button type="button" className="mini" onClick={() => set('photo')(null)}>إزالة</button></figure></div>}

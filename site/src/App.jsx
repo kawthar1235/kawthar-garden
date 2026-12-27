@@ -4,7 +4,7 @@ import { SETTINGS } from './seed.js';
 import { TEXT } from './text.js';
 import { Flower } from './flower.jsx';
 import Garden from './Garden.jsx';
-import { Work, Pictures, TakeOne, Contact } from './sections.jsx';
+import { Apps, Work, Pictures, TakeOne, Contact } from './sections.jsx';
 
 const store = {
   get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -111,6 +111,7 @@ export default function App() {
         </section>
 
         {isDemo && <p className="demo">{t.demo}</p>}
+        {(me.apps || SETTINGS.apps).length > 0 && <Apps t={t} apps={me.apps || SETTINGS.apps} />}
         <Work t={t} say={say} projects={data?.projects} {...heart('projects')} failed={failed && !data} retry={load} />
         {data?.pictures?.length > 0 && <Pictures t={t} say={say} pictures={data.pictures} {...heart('pictures')} />}
         <Garden t={t} flowers={flowers} onPlant={onPlant} />
