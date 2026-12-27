@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { call, isDemo, small } from './api.js';
-import { SETTINGS } from './seed.js';
+import { SETTINGS, withKinds } from './seed.js';
 import { TEXT } from './text.js';
 import { Flower } from './flower.jsx';
 import Garden from './Garden.jsx';
@@ -50,7 +50,7 @@ export default function App() {
     store.set('kg-lang', lang);
   }, [lang, t.dir]);
 
-  const me = data?.settings || SETTINGS;
+  const me = withKinds(data?.settings || SETTINGS);
   const flowers = data?.flowers || [];
   const onPlant = (f) => setData((d) => ({ ...d, flowers: [f, ...(d?.flowers || [])] }));
 
@@ -98,7 +98,6 @@ export default function App() {
               {me.photo && <figure className="polaroid"><i className="tape a" /><img src={small(me.photo.url, 500)} alt={say(me.name)} /></figure>}
               <div className="sticky">
                 <p>{say(me.about)}</p>
-                {me.skills?.length > 0 && <ul>{me.skills.map((s) => <li key={s} dir="auto">{s}</li>)}</ul>}
               </div>
             </aside>
           </div>
@@ -111,7 +110,7 @@ export default function App() {
         </section>
 
         {isDemo && <p className="demo">{t.demo}</p>}
-        {(me.apps || SETTINGS.apps).length > 0 && <Apps t={t} apps={me.apps || SETTINGS.apps} />}
+        {me.apps.length > 0 && <Apps t={t} apps={me.apps} />}
         <Work t={t} say={say} projects={data?.projects} {...heart('projects')} failed={failed && !data} retry={load} />
         {data?.pictures?.length > 0 && <Pictures t={t} say={say} pictures={data.pictures} {...heart('pictures')} />}
         <Garden t={t} flowers={flowers} onPlant={onPlant} />

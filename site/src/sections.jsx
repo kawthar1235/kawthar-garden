@@ -2,19 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { call, downloadUrl, small } from './api.js';
 
 export function Apps({ t, apps }) {
+  const groups = [['code', t.codeTitle], ['design', t.designTitle]]
+    .map(([kind, title]) => ({ kind, title, items: apps.filter((a) => a.kind === kind) }))
+    .filter((g) => g.items.length);
   return (
     <section className="apps" id="apps">
-      <div className="wrap">
-        <h2>{t.appsTitle}</h2>
-        <ul>
-          {apps.map((a) => (
-            <li key={a.name} className={a.icon ? '' : 'word'}>
-              {a.icon && <img src={small(a.icon.url, 240)} alt="" loading="lazy" />}
-              <span dir="auto">{a.name}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {groups.map((g) => (
+        <div key={g.kind} className={'side ' + g.kind}>
+          <h2>{g.title}</h2>
+          <ul>
+            {g.items.map((a) => (
+              <li key={a.name} className={a.icon ? '' : 'word'}>
+                {a.icon && <img src={small(a.icon.url, 240)} alt="" loading="lazy" />}
+                <span dir="auto">{a.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }

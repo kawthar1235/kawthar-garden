@@ -1,6 +1,6 @@
 /* وضع التجربة: يشتغل لحاله إذا ما حطيتي VITE_API_URL. كل شيء ينحفظ في متصفحك فقط. */
 import { randomStrokes } from './flower.jsx';
-import { SETTINGS, PROJECTS } from './seed.js';
+import { SETTINGS, PROJECTS, withKinds } from './seed.js';
 
 const KEY = 'kawthar-garden-demo';
 const seeded = (a) => () => ((a = (a * 16807) % 2147483647) - 1) / 2147483646;
@@ -42,10 +42,9 @@ const read = () => {
 /* بيانات محفوظة من نسخة أقدم: نضيف لها البرامج مرة وحدة */
 const load = () => {
   const db = read();
-  if (!db.v) {
-    if (!db.settings.apps?.length) db.settings.apps = SETTINGS.apps;
-    db.v = 2;
-  }
+  if (!db.v && !db.settings.apps?.length) delete db.settings.apps;
+  db.v = 2;
+  db.settings = withKinds(db.settings);
   return db;
 };
 const save = (db) => {

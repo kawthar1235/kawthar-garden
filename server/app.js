@@ -1,6 +1,6 @@
 import express from 'express';
 import crypto from 'node:crypto';
-import { SETTINGS, PROJECTS } from './seed.js';
+import { SETTINGS, PROJECTS, withKinds } from './seed.js';
 
 const COLORS = ['ballet', 'butter', 'attic', 'matcha', 'apricot', 'wisteria', 'clover', 'cherry'];
 const LIKEABLE = ['projects', 'pictures'];
@@ -52,8 +52,7 @@ const clean = {
     name: both(b.name, 40),
     line: both(b.line, 200),
     about: both(b.about, 1500),
-    skills: list(b.skills, 30, (t) => str(t, 40)),
-    apps: list(b.apps, 24, (a) => (str(a?.name, 40) ? { name: str(a.name, 40), icon: asset(a.icon) } : null)),
+    apps: list(b.apps, 48, (a) => (str(a?.name, 40) ? { name: str(a.name, 40), icon: asset(a.icon), kind: a.kind === 'code' ? 'code' : 'design' } : null)),
     photo: asset(b.photo),
     email: isEmail(str(b.email)) ? str(b.email) : '',
     links: list(b.links, 10, (l) => (url(l?.url) ? { label: str(l.label, 40) || url(l.url), url: url(l.url) } : null)),
@@ -118,8 +117,7 @@ export async function makeApp(db, env) {
     );
   }
 
-  /* الإعدادات المحفوظة قبل إضافة قسم البرامج ما فيها apps */
-  const readSettings = async () => ({ apps: SETTINGS.apps, ...(await col('settings').findOne({ _id: 'main' })) });
+  const readSettings = async () => withKinds(await col('settings').findOne({ _id: 'main' }));
   const sorted = (name) => col(name).find({}).sort({ order: 1, at: -1 }).toArray();
   const flowers = (n) => col('flowers').find({}).sort({ at: -1 }).limit(n).toArray();
   const origins = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
