@@ -34,6 +34,50 @@ function Like({ t, name, item, liked, onLike }) {
   );
 }
 
+/* نافذة الصورة الكبيرة: بأبعادها الأصلية، والضغط عليها يعرضها بعرض الشاشة */
+function Viewer({ t, label, items, i, setI, children }) {
+  const box = useRef(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => { if (i >= 0 && !box.current.open) box.current.showModal(); setWide(false); }, [i]);
+  const go = (n) => setI((v) => (v + n + items.length) % items.length);
+  const now = items[i];
+  return (
+    <dialog ref={box} aria-label={label} onClose={() => setI(-1)} onClick={(e) => e.target === box.current && box.current.close()}
+      onKeyDown={(e) => { const s = t.dir === 'rtl' ? -1 : 1; if (e.key === 'ArrowRight') go(s); if (e.key === 'ArrowLeft') go(-s); }}>
+      {now && (
+        <div className={'big' + (wide ? ' wide' : '')}>
+          <button className="zoom" aria-label={t.zoom} aria-pressed={wide} onClick={() => setWide(!wide)}><img key={now.url} src={small(now.url, 2000)} alt={now.caption} /></button>
+          {now.caption && <p dir="auto">{now.caption}</p>}
+          <div className="acts">
+            {children}
+            {items.length > 1 && <><button className="btn" onClick={() => go(-1)}>{t.prev}</button><button className="btn" onClick={() => go(1)}>{t.next}</button></>}
+            <button className="btn red" onClick={() => box.current.close()}>{t.close}</button>
+          </div>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+/* كل صورة تاخذ عرضها حسب أبعادها، بدون قص ولا تمديد */
+function Shots({ t, shots, title }) {
+  const [i, setI] = useState(-1);
+  const items = shots.map((s) => ({ url: s.url, caption: title }));
+  const measure = (img) => img?.naturalWidth && img.parentElement.style.setProperty('--r', (img.naturalWidth / img.naturalHeight).toFixed(4));
+  return (
+    <>
+      <div className="shots">
+        {shots.map((s, n) => (
+          <button key={s.url} aria-label={`${title} ${n + 1}`} onClick={() => setI(n)}>
+            <img ref={measure} src={small(s.url, 1600)} alt="" onLoad={(e) => measure(e.currentTarget)} />
+          </button>
+        ))}
+      </div>
+      <Viewer t={t} label={title} items={items} i={i} setI={setI} />
+    </>
+  );
+}
+
 export function Work({ t, say, projects, failed, retry, liked, onLike }) {
   const [open, setOpen] = useState(-1);
   const pile = useRef(null);
@@ -60,7 +104,7 @@ export function Work({ t, say, projects, failed, retry, liked, onLike }) {
                 <div className="inside" id={'f-' + p._id} onClick={on ? undefined : () => setOpen(i)}>
                   {on && <div className="page">
                   <div className="sum"><p>{say(p.summary)}</p>{p.year && <span className="year">{p.year}</span>}<Like t={t} name={say(p.title)} item={p} liked={liked} onLike={onLike} /></div>
-                    <div className={'open' + (shots.length ? '' : ' plain')}>
+                    <div className="open">
                       <div>
                         <p className="body">{say(p.body)}</p>
                         {p.tools?.length > 0 && <ul className="tools">{p.tools.map((x) => <li key={x} dir="auto">{x}</li>)}</ul>}
@@ -71,11 +115,7 @@ export function Work({ t, say, projects, failed, retry, liked, onLike }) {
                           </p>
                         )}
                       </div>
-                      {shots.length > 0 && (
-                        <div className="shots">
-                          {shots.map((s, j) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer"><img src={small(s.url, 1000)} alt={`${say(p.title)} ${j + 1}`} loading="lazy" /></a>)}
-                        </div>
-                      )}
+                      {shots.length > 0 && <Shots t={t} shots={shots} title={say(p.title)} />}
                     </div>
                   </div>}
                 </div>
@@ -90,9 +130,6 @@ export function Work({ t, say, projects, failed, retry, liked, onLike }) {
 
 export function Pictures({ t, say, pictures, liked, onLike }) {
   const [i, setI] = useState(-1);
-  const box = useRef(null);
-  useEffect(() => { if (i >= 0 && !box.current.open) box.current.showModal(); }, [i]);
-  const go = (n) => setI((v) => (v + n + pictures.length) % pictures.length);
   const now = pictures[i];
   return (
     <section className="pictures" id="pictures">
@@ -109,20 +146,9 @@ export function Pictures({ t, say, pictures, liked, onLike }) {
           ))}
         </ul>
       </div>
-      <dialog ref={box} aria-label={t.picTitle} onClose={() => setI(-1)} onClick={(e) => e.target === box.current && box.current.close()}
-        onKeyDown={(e) => { const s = t.dir === 'rtl' ? -1 : 1; if (e.key === 'ArrowRight') go(s); if (e.key === 'ArrowLeft') go(-s); }}>
-        {now && (
-          <div className="big">
-            <img src={small(now.image.url, 1600)} alt={say(now.caption)} />
-            <p>{say(now.caption)}</p>
-            <div className="acts">
-              <Like t={t} name={say(now.caption)} item={now} liked={liked} onLike={onLike} />
-              {pictures.length > 1 && <><button className="btn" onClick={() => go(-1)}>{t.prev}</button><button className="btn" onClick={() => go(1)}>{t.next}</button></>}
-              <button className="btn red" onClick={() => box.current.close()}>{t.close}</button>
-            </div>
-          </div>
-        )}
-      </dialog>
+      <Viewer t={t} label={t.picTitle} items={pictures.map((p) => ({ url: p.image.url, caption: say(p.caption) }))} i={i} setI={setI}>
+        {now && <Like t={t} name={say(now.caption)} item={now} liked={liked} onLike={onLike} />}
+      </Viewer>
     </section>
   );
 }

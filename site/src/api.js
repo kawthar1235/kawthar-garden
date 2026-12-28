@@ -17,6 +17,8 @@ export async function call(method, path, body, token) {
 
 export const downloadUrl = (id) => (isDemo ? null : `${BASE}/api/downloads/${id}/get`);
 
-/* يطلب من Cloudinary نسخة خفيفة بالمقاس المطلوب */
+/* يطلب من Cloudinary نسخة خفيفة. ملفات HEIC و PDF ما يعرضها المتصفح كصورة، فنطلبها JPG */
 export const small = (url, width) =>
-  url.includes('res.cloudinary.com') ? url.replace('/upload/', `/upload/f_auto,q_auto,c_limit,w_${width}/`) : url;
+  url.includes('res.cloudinary.com')
+    ? url.replace('/upload/', `/upload/f_auto,q_auto,c_limit,w_${width}/`).replace(/\.(heic|heif|pdf)$/i, '.jpg')
+    : url;

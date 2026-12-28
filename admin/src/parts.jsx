@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { upload } from './api.js';
 
-export const small = (url, w) => (url.includes('res.cloudinary.com') ? url.replace('/upload/', `/upload/f_auto,q_auto,c_limit,w_${w}/`) : url);
+/* يطلب من Cloudinary نسخة خفيفة. ملفات HEIC و PDF ما يعرضها المتصفح كصورة، فنطلبها JPG */
+export const small = (url, width) =>
+  url.includes('res.cloudinary.com')
+    ? url.replace('/upload/', `/upload/f_auto,q_auto,c_limit,w_${width}/`).replace(/\.(heic|heif|pdf)$/i, '.jpg')
+    : url;
 export const say = (v) => v?.ar || v?.en || '';
 export const when = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(d));
 export const weight = (b) => (b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1000)) + ' KB');
